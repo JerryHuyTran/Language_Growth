@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Quizlet - Học Tiếng Nhật</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/wanakana"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script>
@@ -204,13 +205,18 @@
 
             <!-- Top Bar -->
             <div
-                class="sticky top-0 z-10 flex items-center justify-between p-6 bg-dark-bg/95 backdrop-blur-sm border-b border-dark-border relative">
+                class="sticky top-0 z-50 flex items-center justify-between p-6 bg-dark-bg/95 backdrop-blur-sm border-b border-dark-border relative">
                 <div class="flex-1 max-w-2xl relative">
                     <i
                         class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-dark-textMuted"></i>
                     <input type="text" id="search-input"
-                        placeholder="Tìm kiếm nội dung học tiếng Nhật (e.g., &quot;Kanji N4&quot;)"
-                        class="w-full bg-dark-surface border border-dark-border rounded-full py-2.5 pl-11 pr-4 text-sm text-white placeholder-dark-textMuted focus:outline-none focus:border-dark-primary focus:ring-1 focus:ring-dark-primary transition-all">
+                        placeholder="Tìm kiếm nội dung học tiếng Nhật (e.g., &quot;Kanji N4&quot;, &quot;watashi&quot;)"
+                        class="w-full bg-dark-surface border border-dark-border rounded-full py-2.5 pl-11 pr-4 text-sm text-dark-text placeholder-dark-textMuted focus:outline-none focus:border-dark-primary focus:ring-1 focus:ring-dark-primary transition-all shadow-sm">
+                    
+                    <!-- Search Results Dropdown -->
+                    <div id="search-results" class="absolute top-full left-0 right-0 mt-2 bg-white border border-dark-border rounded-xl shadow-2xl hidden max-h-[70vh] overflow-y-auto z-[100] divide-y divide-dark-border">
+                        <!-- Populated by JS -->
+                    </div>
                 </div>
                 <div class="flex items-center gap-4 ml-6">
                     <button
@@ -577,6 +583,7 @@
             // ================== INITIALIZATION ==================
             init() {
                 this.loadData();
+                this.setupSearch();
                 
                 // Merge static kotobaData with local data if available
                 if (typeof kotobaData !== 'undefined') {
@@ -641,6 +648,79 @@
 
             saveData() {
                 localStorage.setItem('language_growth_data_v2', JSON.stringify(this.data));
+            },
+
+            setupSearch() {
+                const searchInput = document.getElementById('search-input');
+                const resultsContainer = document.getElementById('search-results');
+                
+                if (!searchInput || !resultsContainer) return;
+
+                searchInput.addEventListener('input', (e) => {
+                    const query = e.target.value.trim().toLowerCase();
+                    if (!query) {
+                        resultsContainer.classList.add('hidden');
+                        return;
+                    }
+
+                    const queryHiragana = typeof wanakana !== 'undefined' ? wanakana.toHiragana(query) : query;
+                    const queryKatakana = typeof wanakana !== 'undefined' ? wanakana.toKatakana(query) : query;
+
+                    const results = this.data.vocabularies.filter(v => {
+                        const k = (v.kanji || '').toLowerCase();
+                        const h = (v.hiragana || '').toLowerCase();
+                        const m = (v.meaning || '').toLowerCase();
+                        
+                        return k.includes(query) || 
+                               h.includes(query) || 
+                               m.includes(query) || 
+                               k.includes(queryHiragana) || 
+                               h.includes(queryHiragana) ||
+                               h.includes(queryKatakana);
+                    }).slice(0, 50); // Limit to 50 results
+
+                    if (results.length > 0) {
+                        resultsContainer.innerHTML = results.map(v => `
+                            <div class="p-5 hover:bg-dark-sidebar/20 transition-colors">
+                                <div class="flex justify-between items-start mb-2">
+                                    <div class="text-2xl font-bold text-dark-text">${v.kanji || v.hiragana}</div>
+                                    <div class="text-xs font-medium text-dark-primary bg-dark-primary/10 px-3 py-1.5 rounded-full cursor-pointer hover:bg-dark-primary hover:text-white transition-colors flex items-center shadow-sm" onclick="app.showFolder('${v.folderId}'); document.getElementById('search-results').classList.add('hidden'); searchInput.value = '';">
+                                        <i class="fa-regular fa-folder mr-1.5"></i>${this.data.folders.find(f => f.id === v.folderId)?.name || 'Từ vựng'}
+                                    </div>
+                                </div>
+                                ${v.kanji ? `<div class="text-sm text-dark-primary font-medium mb-3">${v.hiragana}</div>` : ''}
+                                <div class="text-base text-dark-text font-medium">${v.meaning}</div>
+                                ${v.example ? `<div class="text-sm text-dark-textMuted italic border-l-2 border-dark-primary/30 pl-3 mt-3 py-1 bg-dark-sidebar/10 rounded-r-lg">${v.example}</div>` : ''}
+                            </div>
+                        `).join('');
+                        resultsContainer.classList.remove('hidden');
+                    } else {
+                        resultsContainer.innerHTML = `
+                            <div class="p-8 text-center flex flex-col items-center justify-center">
+                                <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center text-gray-400 text-2xl mb-4">
+                                    <i class="fa-solid fa-magnifying-glass"></i>
+                                </div>
+                                <div class="text-dark-text font-medium mb-1">Không tìm thấy kết quả nào</div>
+                                <div class="text-sm text-dark-textMuted">Thử tìm kiếm bằng từ khóa khác hoặc Romaji (ví dụ: "watashi")</div>
+                            </div>
+                        `;
+                        resultsContainer.classList.remove('hidden');
+                    }
+                });
+
+                // Hide search results when clicking outside
+                document.addEventListener('click', (e) => {
+                    if (!searchInput.contains(e.target) && !resultsContainer.contains(e.target)) {
+                        resultsContainer.classList.add('hidden');
+                    }
+                });
+
+                // Show again when focusing
+                searchInput.addEventListener('focus', () => {
+                    if (searchInput.value.trim()) {
+                        resultsContainer.classList.remove('hidden');
+                    }
+                });
             },
 
             seedData() {
