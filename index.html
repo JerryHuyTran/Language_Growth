@@ -2,9 +2,15 @@
 <html lang="vi">
 
 <head>
+    <script>
+        // Bắt buộc người dùng mới phải qua trang intro để nhập tên
+        if (!localStorage.getItem('userName')) {
+            window.location.replace('intro/index.html');
+        }
+    </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quizlet - Học Tiếng Nhật</title>
+    <title>LANGUAGE GROWTH - Học Tiếng Nhật</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/wanakana"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
@@ -19,14 +25,14 @@
                     },
                     colors: {
                         dark: {
-                            bg: '#ffffff', // deep dark blue background
-                            surface: '#ffffff', // slightly lighter dark blue for cards
-                            sidebar: '#ffe4e6',
-                            border: '#f1f5f9',
-                            primary: '#fb7185', // blue accent
-                            primaryHover: '#f43f5e',
-                            text: '#0f172a',
-                            textMuted: '#64748b',
+                            bg: 'var(--color-bg)',
+                            surface: 'var(--color-surface)',
+                            sidebar: 'var(--color-sidebar)',
+                            border: 'var(--color-border)',
+                            primary: 'var(--color-primary)',
+                            primaryHover: 'var(--color-primaryHover)',
+                            text: 'var(--color-text)',
+                            textMuted: 'var(--color-textMuted)',
                         }
                     }
                 }
@@ -34,10 +40,33 @@
         }
     </script>
     <style>
+        :root {
+            --color-bg: #ffffff;
+            --color-surface: #ffffff;
+            --color-sidebar: #ffe4e6;
+            --color-border: #f1f5f9;
+            --color-primary: #fb7185;
+            --color-primaryHover: #f43f5e;
+            --color-text: #0f172a;
+            --color-textMuted: #64748b;
+        }
+
+        .dark {
+            --color-bg: #0f172a;
+            --color-surface: #1e293b;
+            --color-sidebar: #111827;
+            --color-border: #334155;
+            --color-primary: #f43f5e;
+            --color-primaryHover: #fb7185;
+            --color-text: #f8fafc;
+            --color-textMuted: #94a3b8;
+        }
+
         body {
-            background-color: #ffffff;
-            color: #0f172a;
+            background-color: var(--color-bg);
+            color: var(--color-text);
             font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
         }
 
         /* Custom scrollbar for dark mode */
@@ -82,11 +111,18 @@
 
         .petal {
             position: absolute;
+            top: -20%;
             background: linear-gradient(135deg, #ffcce0 0%, #ff99bb 100%);
             border-radius: 150% 0 150% 0;
             animation: fall linear infinite;
             z-index: 0;
             pointer-events: none;
+            transition: box-shadow 0.3s ease, filter 0.3s ease;
+        }
+
+        .dark .petal {
+            box-shadow: 0 0 15px #ff99bb, 0 0 30px #ff99bb;
+            filter: brightness(1.2) contrast(1.2);
         }
 
         /* Modal background blur */
@@ -144,17 +180,26 @@
         .rotate-y-180 {
             transform: rotateY(180deg);
         }
+
+        .dark .decorative-flower {
+            filter: drop-shadow(0 0 15px #ff99bb) drop-shadow(0 0 30px #ff99bb) brightness(1.2) contrast(1.2);
+        }
+
+        @keyframes fadeInPage {
+            0% { opacity: 0; }
+            100% { opacity: 1; }
+        }
     </style>
 </head>
 
-<body class="h-screen w-full flex flex-col overflow-hidden text-dark-text">
+<body class="h-screen w-full flex flex-col overflow-hidden text-dark-text opacity-0 animate-[fadeInPage_0.8s_ease-out_forwards]">
 
     <!-- Main App Container -->
     <div class="flex flex-1 overflow-hidden">
 
         <!-- Sidebar -->
         <div id="sidebar"
-            class="w-64 flex flex-col bg-dark-sidebar border-r border-dark-border p-4 flex-shrink-0 relative z-20">
+            class="w-64 flex flex-col bg-dark-sidebar border-r border-dark-border p-4 flex-shrink-0 relative z-20 overflow-hidden">
             <div onclick="document.getElementById('sidebar').classList.toggle('collapsed')"
                 class="h-8 flex items-center mb-8 cursor-pointer uppercase select-none text-dark-primary overflow-hidden transition-all duration-300">
                 <span id="logo-full" class="text-lg font-bold tracking-wider whitespace-nowrap">LANGUAGE GROWTH</span>
@@ -193,9 +238,33 @@
                     <span class="sidebar-text truncate font-medium">Thư mục của bạn</span>
                 </button>
 
-                <div id="folder-list" class="flex flex-col gap-1">
+                <div id="folder-list" class="flex flex-col gap-1 relative z-10">
                     <!-- Populated by JS -->
                 </div>
+            </div>
+
+            <!-- Decorative Sakura Flower at bottom right -->
+            <div class="mt-auto absolute -bottom-12 -right-12 pointer-events-none opacity-20 dark:opacity-30 transition-all duration-300 z-0 decorative-flower">
+                <svg class="w-64 h-64 text-pink-400" viewBox="0 0 100 100" fill="currentColor">
+                    <g transform="translate(50,50) scale(0.9)">
+                        <path d="M 0 0 C -15 -20, -15 -40, -5 -45 Q 0 -42, 0 -38 Q 0 -42, 5 -45 C 15 -40, 15 -20, 0 0 Z" transform="rotate(0)" />
+                        <path d="M 0 0 C -15 -20, -15 -40, -5 -45 Q 0 -42, 0 -38 Q 0 -42, 5 -45 C 15 -40, 15 -20, 0 0 Z" transform="rotate(72)" />
+                        <path d="M 0 0 C -15 -20, -15 -40, -5 -45 Q 0 -42, 0 -38 Q 0 -42, 5 -45 C 15 -40, 15 -20, 0 0 Z" transform="rotate(144)" />
+                        <path d="M 0 0 C -15 -20, -15 -40, -5 -45 Q 0 -42, 0 -38 Q 0 -42, 5 -45 C 15 -40, 15 -20, 0 0 Z" transform="rotate(216)" />
+                        <path d="M 0 0 C -15 -20, -15 -40, -5 -45 Q 0 -42, 0 -38 Q 0 -42, 5 -45 C 15 -40, 15 -20, 0 0 Z" transform="rotate(288)" />
+                        <circle cx="0" cy="0" r="4" fill="#fff" opacity="0.6"/>
+                    </g>
+                    <!-- Floating small petals -->
+                    <g transform="translate(15,25) rotate(45) scale(0.3)">
+                        <path d="M 0 0 C -15 -20, -15 -40, -5 -45 Q 0 -42, 0 -38 Q 0 -42, 5 -45 C 15 -40, 15 -20, 0 0 Z" fill="currentColor" opacity="0.8"/>
+                    </g>
+                    <g transform="translate(5,55) rotate(-30) scale(0.2)">
+                        <path d="M 0 0 C -15 -20, -15 -40, -5 -45 Q 0 -42, 0 -38 Q 0 -42, 5 -45 C 15 -40, 15 -20, 0 0 Z" fill="currentColor" opacity="0.6"/>
+                    </g>
+                    <g transform="translate(85,15) rotate(110) scale(0.25)">
+                        <path d="M 0 0 C -15 -20, -15 -40, -5 -45 Q 0 -42, 0 -38 Q 0 -42, 5 -45 C 15 -40, 15 -20, 0 0 Z" fill="currentColor" opacity="0.7"/>
+                    </g>
+                </svg>
             </div>
         </div>
 
@@ -212,22 +281,50 @@
                     <input type="text" id="search-input"
                         placeholder="Tìm kiếm nội dung học tiếng Nhật (e.g., &quot;Kanji N4&quot;, &quot;watashi&quot;)"
                         class="w-full bg-dark-surface border border-dark-border rounded-full py-2.5 pl-11 pr-4 text-sm text-dark-text placeholder-dark-textMuted focus:outline-none focus:border-dark-primary focus:ring-1 focus:ring-dark-primary transition-all shadow-sm">
-                    
+
                     <!-- Search Results Dropdown -->
-                    <div id="search-results" class="absolute top-full left-0 right-0 mt-2 bg-white border border-dark-border rounded-xl shadow-2xl hidden max-h-[70vh] overflow-y-auto z-[100] divide-y divide-dark-border">
+                    <div id="search-results"
+                        class="absolute top-full left-0 right-0 mt-2 bg-dark-surface border border-dark-border rounded-xl shadow-2xl hidden max-h-[70vh] overflow-y-auto z-[100] divide-y divide-dark-border">
                         <!-- Populated by JS -->
                     </div>
                 </div>
                 <div class="flex items-center gap-4 ml-6">
-                    <button
-                        class="w-10 h-10 rounded-full bg-dark-surface hover:bg-white/10 text-white flex items-center justify-center transition-colors">
-                        <i class="fa-solid fa-plus"></i>
+                    <!-- Light/Dark Mode Toggle -->
+                    <button id="theme-toggle" onclick="app.toggleTheme()"
+                        class="w-10 h-10 rounded-full bg-dark-surface hover:bg-dark-sidebar/50 text-dark-text flex items-center justify-center transition-colors">
+                        <i id="theme-icon" class="fa-solid fa-moon"></i>
                     </button>
-                    <div
-                        class="w-10 h-10 rounded-full bg-gradient-to-tr from-purple-500 to-pink-500 p-0.5 cursor-pointer">
-                        <div
-                            class="w-full h-full bg-dark-surface rounded-full flex items-center justify-center overflow-hidden">
-                            <i class="fa-solid fa-user text-dark-textMuted"></i>
+                    <!-- User Profile -->
+                    <div class="relative">
+                        <div id="user-profile-btn" title="Hồ sơ người dùng" class="flex items-center gap-2.5 bg-dark-surface rounded-full pl-3 pr-1 py-1 cursor-pointer hover:bg-dark-sidebar/50 transition-colors border border-dark-border" onclick="document.getElementById('user-dropdown').classList.toggle('hidden')">
+                            <span id="user-display-name" class="text-sm font-medium text-dark-text max-w-[100px] truncate hidden sm:block">Guest</span>
+                            <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-purple-500 to-pink-500 p-[2px]">
+                                <div class="w-full h-full bg-dark-surface rounded-full flex items-center justify-center overflow-hidden">
+                                    <span id="user-avatar-content" class="text-xs font-bold text-dark-textMuted"><i class="fa-solid fa-user"></i></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- User Dropdown Menu -->
+                        <div id="user-dropdown" class="absolute top-full right-0 mt-2 w-64 bg-dark-surface border border-dark-border rounded-2xl shadow-2xl hidden z-[100] p-5">
+                            <div class="flex flex-col items-center">
+                                <div class="w-16 h-16 rounded-full bg-gradient-to-tr from-purple-500 to-pink-500 p-[3px] mb-3 shadow-lg">
+                                    <div class="w-full h-full bg-dark-surface rounded-full flex items-center justify-center overflow-hidden">
+                                        <span id="dropdown-avatar-content" class="text-2xl font-bold text-dark-textMuted"><i class="fa-solid fa-user"></i></span>
+                                    </div>
+                                </div>
+                                <h3 id="dropdown-display-name" class="text-lg font-bold text-dark-text mb-4">Guest</h3>
+                                
+                                <div class="w-full space-y-3">
+                                    <div>
+                                        <label class="block text-xs font-medium text-dark-textMuted mb-1">Đổi tên người dùng</label>
+                                        <input type="text" id="dropdown-name-input" placeholder="Nhập tên mới..." class="w-full bg-dark-bg border border-dark-border rounded-lg py-2 px-3 text-sm text-dark-text focus:outline-none focus:border-dark-primary transition-colors" onkeypress="if(event.key === 'Enter') updateUserName()">
+                                    </div>
+                                    <button onclick="updateUserName()" class="w-full bg-gradient-to-r from-pink-500 to-purple-500 hover:opacity-90 text-white font-medium py-2 rounded-lg transition-all shadow-md text-sm">
+                                        Cập nhật tên
+                                    </button>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -243,7 +340,7 @@
 
                     <!-- Featured Card from Text Prompt -->
                     <div
-                        class="bg-pink-50 rounded-2xl p-6 mb-12 flex items-center justify-between relative z-10 border border-pink-100 shadow-sm">
+                        class="bg-dark-sidebar rounded-2xl p-6 mb-12 flex items-center justify-between relative z-10 border border-dark-border shadow-sm">
                         <div class="flex items-center gap-6">
                             <div
                                 class="w-16 h-16 rounded-2xl bg-pink-100 flex items-center justify-center text-pink-500 text-3xl">
@@ -265,7 +362,8 @@
                     <!-- Study Next Section -->
                     <div class="mb-10">
                         <div class="flex items-center justify-between mb-6">
-                            <h2 class="text-lg font-bold text-dark-text uppercase tracking-wide relative z-10">Nội dung các bài học</h2>
+                            <h2 class="text-lg font-bold text-dark-text uppercase tracking-wide relative z-10">Nội dung
+                                các bài học</h2>
                             <i
                                 class="fa-solid fa-ellipsis-vertical text-dark-textMuted hover:text-dark-text cursor-pointer px-2"></i>
                         </div>
@@ -326,8 +424,7 @@
                 <div id="flashcard-view"
                     class="hidden max-w-3xl mx-auto flex flex-col items-center justify-center py-10">
                     <div class="w-full flex justify-between items-center mb-6">
-                        <button onclick="history.back()"
-                            class="text-sm text-dark-textMuted hover:text-dark-text"><i
+                        <button onclick="history.back()" class="text-sm text-dark-textMuted hover:text-dark-text"><i
                                 class="fa-solid fa-xmark text-xl"></i> Thoát học</button>
                         <div class="text-dark-textMuted font-medium"><span id="flashcard-progress">1/10</span></div>
                     </div>
@@ -337,18 +434,18 @@
                         <div id="flashcard-inner" class="w-full h-full relative transform-style-3d">
                             <!-- Front -->
                             <div
-                                class="absolute inset-0 backface-hidden bg-white border border-dark-border rounded-3xl shadow-lg flex flex-col items-center justify-center p-8">
+                                class="absolute inset-0 backface-hidden bg-dark-surface border border-dark-border rounded-3xl shadow-lg flex flex-col items-center justify-center p-8">
                                 <h2 id="fc-kanji" class="text-6xl font-bold text-dark-text mb-4">食べる</h2>
                                 <p class="text-dark-textMuted text-sm mt-auto absolute bottom-6"><i
                                         class="fa-solid fa-hand-pointer mr-2"></i>Nhấp để lật thẻ</p>
                             </div>
                             <!-- Back -->
                             <div
-                                class="absolute inset-0 backface-hidden bg-pink-50 border border-pink-200 rounded-3xl shadow-lg flex flex-col items-center justify-center p-8 rotate-y-180">
+                                class="absolute inset-0 backface-hidden bg-dark-sidebar border border-dark-border rounded-3xl shadow-lg flex flex-col items-center justify-center p-8 rotate-y-180">
                                 <h3 id="fc-hiragana" class="text-3xl font-medium text-dark-primary mb-2">たべる (taberu)
                                 </h3>
                                 <p id="fc-meaning" class="text-2xl font-bold text-dark-text mb-6">Ăn</p>
-                                <div class="w-full p-4 bg-white rounded-xl border border-pink-100 text-center">
+                                <div class="w-full p-4 bg-dark-surface rounded-xl border border-dark-border text-center">
                                     <p class="text-sm text-dark-textMuted font-semibold mb-1 uppercase">Ví dụ</p>
                                     <p id="fc-example" class="text-dark-text italic">私はりんごを食べる。(Tôi ăn táo)</p>
                                 </div>
@@ -360,17 +457,17 @@
                     <div id="srs-buttons"
                         class="mt-8 flex gap-4 hidden w-full justify-center opacity-0 transition-opacity duration-300">
                         <button onclick="app.processSRS(0)"
-                            class="flex-1 max-w-[150px] py-3 rounded-xl bg-red-100 hover:bg-red-200 text-red-700 font-medium transition-colors flex flex-col items-center">
+                            class="flex-1 max-w-[150px] py-3 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 font-medium transition-colors flex flex-col items-center">
                             <span>Khó</span>
                             <span class="text-xs opacity-70 mt-1">Học lại ngay</span>
                         </button>
                         <button onclick="app.processSRS(1)"
-                            class="flex-1 max-w-[150px] py-3 rounded-xl bg-orange-100 hover:bg-orange-200 text-orange-700 font-medium transition-colors flex flex-col items-center">
+                            class="flex-1 max-w-[150px] py-3 rounded-xl bg-orange-500/10 hover:bg-orange-500/20 text-orange-600 dark:text-orange-400 font-medium transition-colors flex flex-col items-center">
                             <span>Bình thường</span>
                             <span class="text-xs opacity-70 mt-1">1 ngày</span>
                         </button>
                         <button onclick="app.processSRS(3)"
-                            class="flex-1 max-w-[150px] py-3 rounded-xl bg-green-100 hover:bg-green-200 text-green-700 font-medium transition-colors flex flex-col items-center">
+                            class="flex-1 max-w-[150px] py-3 rounded-xl bg-green-500/10 hover:bg-green-500/20 text-green-600 dark:text-green-400 font-medium transition-colors flex flex-col items-center">
                             <span>Dễ</span>
                             <span class="text-xs opacity-70 mt-1">3-4 ngày</span>
                         </button>
@@ -378,7 +475,7 @@
 
                     <div id="flashcard-done" class="hidden w-full text-center py-20">
                         <div
-                            class="w-24 h-24 bg-green-100 text-green-500 rounded-full flex items-center justify-center text-4xl mx-auto mb-6">
+                            class="w-24 h-24 bg-green-500/10 text-green-600 dark:text-green-400 rounded-full flex items-center justify-center text-4xl mx-auto mb-6">
                             <i class="fa-solid fa-check"></i>
                         </div>
                         <h2 class="text-2xl font-bold text-dark-text mb-2">Bạn đã hoàn thành phiên học!</h2>
@@ -392,14 +489,13 @@
                 <!-- 4. QUIZ VIEW -->
                 <div id="quiz-view" class="hidden max-w-2xl mx-auto py-10">
                     <div class="flex justify-between items-center mb-8">
-                        <button onclick="history.back()"
-                            class="text-sm text-dark-textMuted hover:text-dark-text"><i
+                        <button onclick="history.back()" class="text-sm text-dark-textMuted hover:text-dark-text"><i
                                 class="fa-solid fa-arrow-left mr-1"></i> Trở về</button>
                         <div class="text-dark-textMuted font-medium">Câu hỏi <span id="quiz-progress">1/10</span></div>
                     </div>
 
                     <div id="quiz-container"
-                        class="bg-white border border-dark-border rounded-3xl shadow-sm p-8 text-center">
+                        class="bg-dark-surface border border-dark-border rounded-3xl shadow-sm p-8 text-center">
                         <p class="text-sm text-dark-textMuted uppercase tracking-wider mb-2">Chọn nghĩa đúng cho từ này
                         </p>
                         <h2 id="quiz-question" class="text-5xl font-bold text-dark-text mb-8">食べる</h2>
@@ -411,7 +507,7 @@
 
                     <div id="quiz-done" class="hidden w-full text-center py-10">
                         <div
-                            class="w-24 h-24 bg-blue-100 text-blue-500 rounded-full flex items-center justify-center text-4xl mx-auto mb-6">
+                            class="w-24 h-24 bg-blue-500/10 text-blue-600 dark:text-blue-400 rounded-full flex items-center justify-center text-4xl mx-auto mb-6">
                             <i class="fa-solid fa-trophy"></i>
                         </div>
                         <h2 class="text-2xl font-bold text-dark-text mb-2">Kết quả Quiz</h2>
@@ -426,10 +522,11 @@
                 <!-- 5. LIBRARY VIEW -->
                 <div id="library-view" class="hidden">
                     <h1 class="text-3xl font-bold mb-10 text-dark-text relative z-10">Thư Viện Của Bạn</h1>
-                    
+
                     <div class="mb-10">
                         <div class="flex items-center justify-between mb-6">
-                            <h2 class="text-lg font-bold text-dark-text uppercase tracking-wide relative z-10">Thư mục tự tạo</h2>
+                            <h2 class="text-lg font-bold text-dark-text uppercase tracking-wide relative z-10">Thư mục
+                                tự tạo</h2>
                         </div>
 
                         <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6" id="library-cards-container">
@@ -461,7 +558,7 @@
                     <label class="block text-xs font-medium text-dark-textMuted mb-1.5 uppercase tracking-wide">Tên thư
                         mục</label>
                     <input type="text" id="new-folder-name" placeholder="Ví dụ: Minna no Nihongo Bài 1..."
-                        class="w-full bg-white border border-dark-border rounded-xl py-3 px-4 text-dark-text placeholder-dark-textMuted focus:outline-none focus:border-dark-primary focus:ring-1 focus:ring-dark-primary transition-all">
+                        class="w-full bg-dark-surface border border-dark-border rounded-xl py-3 px-4 text-dark-text placeholder-dark-textMuted focus:outline-none focus:border-dark-primary focus:ring-1 focus:ring-dark-primary transition-all">
                 </div>
             </div>
 
@@ -493,25 +590,25 @@
                     <label class="block text-xs font-medium text-dark-textMuted mb-1.5 uppercase tracking-wide">Kanji /
                         Từ vựng</label>
                     <input type="text" id="vocab-kanji" placeholder="Nhập chữ Kanji..."
-                        class="w-full bg-white border border-dark-border rounded-xl py-3 px-4 text-dark-text placeholder-dark-textMuted focus:outline-none focus:border-dark-primary focus:ring-1 focus:ring-dark-primary transition-all">
+                        class="w-full bg-dark-surface border border-dark-border rounded-xl py-3 px-4 text-dark-text placeholder-dark-textMuted focus:outline-none focus:border-dark-primary focus:ring-1 focus:ring-dark-primary transition-all">
                 </div>
                 <div>
                     <label class="block text-xs font-medium text-dark-textMuted mb-1.5 uppercase tracking-wide">Hiragana
                         / Romaji</label>
                     <input type="text" id="vocab-hiragana" placeholder="Cách đọc..."
-                        class="w-full bg-white border border-dark-border rounded-xl py-3 px-4 text-dark-text placeholder-dark-textMuted focus:outline-none focus:border-dark-primary focus:ring-1 focus:ring-dark-primary transition-all">
+                        class="w-full bg-dark-surface border border-dark-border rounded-xl py-3 px-4 text-dark-text placeholder-dark-textMuted focus:outline-none focus:border-dark-primary focus:ring-1 focus:ring-dark-primary transition-all">
                 </div>
                 <div>
                     <label class="block text-xs font-medium text-dark-textMuted mb-1.5 uppercase tracking-wide">Nghĩa
                         tiếng Việt</label>
                     <input type="text" id="vocab-meaning" placeholder="Nghĩa của từ..."
-                        class="w-full bg-white border border-dark-border rounded-xl py-3 px-4 text-dark-text placeholder-dark-textMuted focus:outline-none focus:border-dark-primary focus:ring-1 focus:ring-dark-primary transition-all">
+                        class="w-full bg-dark-surface border border-dark-border rounded-xl py-3 px-4 text-dark-text placeholder-dark-textMuted focus:outline-none focus:border-dark-primary focus:ring-1 focus:ring-dark-primary transition-all">
                 </div>
                 <div>
                     <label class="block text-xs font-medium text-dark-textMuted mb-1.5 uppercase tracking-wide">Câu ví
                         dụ (Tùy chọn)</label>
                     <textarea id="vocab-example" placeholder="Ví dụ áp dụng..."
-                        class="w-full bg-white border border-dark-border rounded-xl py-3 px-4 text-dark-text placeholder-dark-textMuted focus:outline-none focus:border-dark-primary focus:ring-1 focus:ring-dark-primary transition-all resize-none h-24"></textarea>
+                        class="w-full bg-dark-surface border border-dark-border rounded-xl py-3 px-4 text-dark-text placeholder-dark-textMuted focus:outline-none focus:border-dark-primary focus:ring-1 focus:ring-dark-primary transition-all resize-none h-24"></textarea>
                 </div>
             </div>
 
@@ -527,7 +624,7 @@
 
     <!-- Toast Notification -->
     <div id="toast"
-        class="fixed top-5 left-1/2 -translate-x-1/2 z-[100] transform transition-all duration-300 -translate-y-20 opacity-0 bg-white border shadow-2xl rounded-xl p-4 flex items-center gap-3 min-w-[300px]">
+        class="fixed top-5 left-1/2 -translate-x-1/2 z-[100] transform transition-all duration-300 -translate-y-20 opacity-0 bg-dark-surface border shadow-2xl rounded-xl p-4 flex items-center gap-3 min-w-[300px]">
         <i id="toast-icon" class="fa-solid fa-circle-info text-dark-primary text-xl"></i>
         <p id="toast-message" class="text-dark-text font-medium text-base"></p>
     </div>
@@ -538,6 +635,20 @@
     <script>
         // Core Logic and State Management for Language Growth App
         const app = {
+            toggleTheme() {
+                const html = document.documentElement;
+                const isDark = html.classList.toggle('dark');
+                const icon = document.getElementById('theme-icon');
+                if (isDark) {
+                    icon.classList.remove('fa-moon');
+                    icon.classList.add('fa-sun');
+                    localStorage.setItem('theme', 'dark');
+                } else {
+                    icon.classList.remove('fa-sun');
+                    icon.classList.add('fa-moon');
+                    localStorage.setItem('theme', 'light');
+                }
+            },
             toastTimeout: null,
             showToast(message, type = 'info') {
                 const toast = document.getElementById('toast');
@@ -548,13 +659,13 @@
 
                 if (type === 'error') {
                     iconEl.className = 'fa-solid fa-circle-exclamation text-red-500 text-xl';
-                    toast.className = 'fixed top-5 left-1/2 -translate-x-1/2 z-[100] transform transition-all duration-300 translate-y-0 opacity-100 bg-white border border-red-200 shadow-2xl rounded-xl p-4 flex items-center gap-3 min-w-[300px]';
+                    toast.className = 'fixed top-5 left-1/2 -translate-x-1/2 z-[100] transform transition-all duration-300 translate-y-0 opacity-100 bg-dark-surface border border-red-200 shadow-2xl rounded-xl p-4 flex items-center gap-3 min-w-[300px]';
                 } else if (type === 'success') {
                     iconEl.className = 'fa-solid fa-circle-check text-green-500 text-xl';
-                    toast.className = 'fixed top-5 left-1/2 -translate-x-1/2 z-[100] transform transition-all duration-300 translate-y-0 opacity-100 bg-white border border-green-200 shadow-2xl rounded-xl p-4 flex items-center gap-3 min-w-[300px]';
+                    toast.className = 'fixed top-5 left-1/2 -translate-x-1/2 z-[100] transform transition-all duration-300 translate-y-0 opacity-100 bg-dark-surface border border-green-200 shadow-2xl rounded-xl p-4 flex items-center gap-3 min-w-[300px]';
                 } else {
                     iconEl.className = 'fa-solid fa-circle-info text-dark-primary text-xl';
-                    toast.className = 'fixed top-5 left-1/2 -translate-x-1/2 z-[100] transform transition-all duration-300 translate-y-0 opacity-100 bg-white border border-dark-primary/20 shadow-2xl rounded-xl p-4 flex items-center gap-3 min-w-[300px]';
+                    toast.className = 'fixed top-5 left-1/2 -translate-x-1/2 z-[100] transform transition-all duration-300 translate-y-0 opacity-100 bg-dark-surface border border-dark-primary/20 shadow-2xl rounded-xl p-4 flex items-center gap-3 min-w-[300px]';
                 }
 
                 if (this.toastTimeout) clearTimeout(this.toastTimeout);
@@ -582,9 +693,18 @@
 
             // ================== INITIALIZATION ==================
             init() {
+                if (localStorage.getItem('theme') === 'dark' || (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                    document.documentElement.classList.add('dark');
+                    const icon = document.getElementById('theme-icon');
+                    if(icon) {
+                        icon.classList.remove('fa-moon');
+                        icon.classList.add('fa-sun');
+                    }
+                }
+
                 this.loadData();
                 this.setupSearch();
-                
+
                 // Merge static kotobaData with local data if available
                 if (typeof kotobaData !== 'undefined') {
                     let hasNewData = false;
@@ -604,7 +724,7 @@
                             hasNewData = true;
                         }
                     });
-                    
+
                     if (hasNewData) {
                         // Sort folders by order if it exists
                         this.data.folders.sort((a, b) => (a.order || 0) - (b.order || 0));
@@ -619,7 +739,7 @@
                 this.renderSidebarFolders();
                 this.renderDashboardLessons();
                 this.renderLibraryFolders();
-                
+
                 // History API Support
                 window.addEventListener('popstate', (e) => {
                     if (e.state) {
@@ -653,7 +773,7 @@
             setupSearch() {
                 const searchInput = document.getElementById('search-input');
                 const resultsContainer = document.getElementById('search-results');
-                
+
                 if (!searchInput || !resultsContainer) return;
 
                 searchInput.addEventListener('input', (e) => {
@@ -670,13 +790,13 @@
                         const k = (v.kanji || '').toLowerCase();
                         const h = (v.hiragana || '').toLowerCase();
                         const m = (v.meaning || '').toLowerCase();
-                        
-                        return k.includes(query) || 
-                               h.includes(query) || 
-                               m.includes(query) || 
-                               k.includes(queryHiragana) || 
-                               h.includes(queryHiragana) ||
-                               h.includes(queryKatakana);
+
+                        return k.includes(query) ||
+                            h.includes(query) ||
+                            m.includes(query) ||
+                            k.includes(queryHiragana) ||
+                            h.includes(queryHiragana) ||
+                            h.includes(queryKatakana);
                     }).slice(0, 50); // Limit to 50 results
 
                     if (results.length > 0) {
@@ -794,7 +914,7 @@
                         <span class="sidebar-text truncate">${folder.name}</span>
                     </button>
                 `).join('');
-                
+
                 if (this.currentView === 'folder' && this.currentFolderId) {
                     this.updateActiveNav('nav-' + this.currentFolderId);
                 } else if (this.currentView === 'library') {
@@ -812,7 +932,7 @@
                     const dueCount = vocabs.filter(v => v.srs.nextReviewDate <= Date.now()).length;
 
                     return `
-                        <div onclick="app.showFolder('${folder.id}')" class="bg-white border border-dark-border rounded-2xl p-5 hover:border-dark-primary/50 transition-all cursor-pointer group hover:shadow-lg hover:shadow-dark-primary/5 flex flex-col h-full relative z-10 shadow-sm">
+                        <div onclick="app.showFolder('${folder.id}')" class="bg-dark-surface border border-dark-border rounded-2xl p-5 hover:border-dark-primary/50 transition-all cursor-pointer group hover:shadow-lg hover:shadow-dark-primary/5 flex flex-col h-full relative z-10 shadow-sm">
                             <div class="flex justify-between items-start mb-4">
                                 <div class="w-10 h-10 rounded-lg bg-dark-sidebar flex items-center justify-center text-dark-primary transition-colors">
                                     <i class="fa-solid fa-folder text-lg"></i>
@@ -821,7 +941,7 @@
                             <h3 class="font-semibold text-dark-text text-base mb-2 line-clamp-2">${folder.name}</h3>
                             <div class="mt-auto pt-4 flex items-center justify-between text-xs font-medium">
                                 <span class="text-dark-textMuted bg-dark-border px-2 py-1 rounded-md">${vocabs.length} thẻ</span>
-                                ${dueCount > 0 ? `<span class="text-red-500 bg-red-50 px-2 py-1 rounded-md">Cần ôn: ${dueCount}</span>` : '<span class="text-green-600 bg-green-50 px-2 py-1 rounded-md">Đã ôn xong</span>'}
+                                ${dueCount > 0 ? `<span class="text-red-600 dark:text-red-400 bg-red-500/10 px-2 py-1 rounded-md">Cần ôn: ${dueCount}</span>` : '<span class="text-green-600 dark:text-green-400 bg-green-500/10 px-2 py-1 rounded-md">Đã ôn xong</span>'}
                             </div>
                         </div>
                     `;
@@ -832,7 +952,7 @@
                 const container = document.getElementById('library-cards-container');
                 if (!container) return;
                 const userFolders = this.data.folders.filter(f => !f.id.startsWith('f_lesson_'));
-                
+
                 if (userFolders.length === 0) {
                     container.innerHTML = '<div class="col-span-full text-center py-10 text-dark-textMuted bg-dark-surface rounded-2xl border border-dark-border">Chưa có thư mục nào. Hãy tạo thư mục mới để bắt đầu lưu từ vựng!</div>';
                     return;
@@ -843,7 +963,7 @@
                     const dueCount = vocabs.filter(v => v.srs.nextReviewDate <= Date.now()).length;
 
                     return `
-                        <div onclick="app.showFolder('${folder.id}')" class="bg-white border border-dark-border rounded-2xl p-5 hover:border-dark-primary/50 transition-all cursor-pointer group hover:shadow-lg hover:shadow-dark-primary/5 flex flex-col h-full relative z-10 shadow-sm">
+                        <div onclick="app.showFolder('${folder.id}')" class="bg-dark-surface border border-dark-border rounded-2xl p-5 hover:border-dark-primary/50 transition-all cursor-pointer group hover:shadow-lg hover:shadow-dark-primary/5 flex flex-col h-full relative z-10 shadow-sm">
                             <div class="flex justify-between items-start mb-4">
                                 <div class="w-10 h-10 rounded-lg bg-dark-sidebar flex items-center justify-center text-dark-primary transition-colors">
                                     <i class="fa-solid fa-folder text-lg"></i>
@@ -852,7 +972,7 @@
                             <h3 class="font-semibold text-dark-text text-base mb-2 line-clamp-2">${folder.name}</h3>
                             <div class="mt-auto pt-4 flex items-center justify-between text-xs font-medium">
                                 <span class="text-dark-textMuted bg-dark-border px-2 py-1 rounded-md">${vocabs.length} thẻ</span>
-                                ${dueCount > 0 ? '<span class="text-red-500 bg-red-50 px-2 py-1 rounded-md">Cần ôn: ' + dueCount + '</span>' : '<span class="text-green-600 bg-green-50 px-2 py-1 rounded-md">Đã ôn xong</span>'}
+                                ${dueCount > 0 ? '<span class="text-red-600 dark:text-red-400 bg-red-500/10 px-2 py-1 rounded-md">Cần ôn: ' + dueCount + '</span>' : '<span class="text-green-600 dark:text-green-400 bg-green-500/10 px-2 py-1 rounded-md">Đã ôn xong</span>'}
                             </div>
                         </div>
                     `;
@@ -880,8 +1000,8 @@
                                 <td class="px-6 py-4 text-dark-textMuted text-sm italic">${v.example || '-'}</td>
                                 <td class="px-6 py-4">
                                     ${isDue
-                                ? '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">Cần ôn</span>'
-                                : '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">Đã nhớ</span>'
+                                ? '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-500/10 text-red-600 dark:text-red-400">Cần ôn</span>'
+                                : '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-500/10 text-green-600 dark:text-green-400">Đã nhớ</span>'
                             }
                                 </td>
                             </tr>
@@ -1136,7 +1256,7 @@
 
                 const optionsContainer = document.getElementById('quiz-options');
                 optionsContainer.innerHTML = options.map(opt => `
-                    <button onclick="app.submitQuizAnswer('${opt.id}', '${currentVocab.id}')" class="w-full py-4 px-6 rounded-xl border-2 border-dark-border hover:border-dark-primary bg-white text-dark-text font-medium text-lg transition-all text-center">
+                    <button onclick="app.submitQuizAnswer('${opt.id}', '${currentVocab.id}')" class="w-full py-4 px-6 rounded-xl border-2 border-dark-border hover:border-dark-primary bg-dark-surface text-dark-text font-medium text-lg transition-all text-center">
                         ${opt.meaning}
                     </button>
                 `).join('');
@@ -1171,8 +1291,67 @@
         // Initialize App on DOM Content Loaded
         document.addEventListener('DOMContentLoaded', () => {
             createPetals();
+
+            // Lấy tên người dùng và hiển thị
+            updateUIWithUserName();
+
             app.init();
         });
+
+        function updateUIWithUserName() {
+            const userName = localStorage.getItem('userName');
+            if (userName) {
+                const nameDisplay = document.getElementById('user-display-name');
+                const avatarContent = document.getElementById('user-avatar-content');
+                const dropdownName = document.getElementById('dropdown-display-name');
+                const dropdownAvatar = document.getElementById('dropdown-avatar-content');
+                const dropdownInput = document.getElementById('dropdown-name-input');
+                
+                if (nameDisplay) nameDisplay.textContent = userName;
+                if (dropdownName) dropdownName.textContent = userName;
+                if (dropdownInput) dropdownInput.value = userName;
+                
+                const words = userName.trim().split(/\s+/);
+                let initials = '';
+                if (words.length > 1) {
+                    initials = (words[0][0] + words[words.length - 1][0]).toUpperCase();
+                } else if (words.length === 1 && words[0].length > 0) {
+                    initials = words[0].substring(0, 1).toUpperCase();
+                }
+                
+                if (initials) {
+                    if (avatarContent) {
+                        avatarContent.textContent = initials;
+                        avatarContent.className = 'text-sm font-bold text-pink-500 dark:text-pink-400';
+                    }
+                    if (dropdownAvatar) {
+                        dropdownAvatar.textContent = initials;
+                        dropdownAvatar.className = 'text-2xl font-bold text-pink-500 dark:text-pink-400';
+                    }
+                }
+            }
+        }
+
+        function updateUserName() {
+            const input = document.getElementById('dropdown-name-input');
+            const newName = input.value.trim();
+            if (newName) {
+                localStorage.setItem('userName', newName);
+                updateUIWithUserName();
+                document.getElementById('user-dropdown').classList.add('hidden');
+                
+                // Show notification
+                const notification = document.createElement('div');
+                notification.className = 'fixed bottom-4 right-4 bg-green-500 text-white px-6 py-3 rounded-xl shadow-lg transform transition-all duration-300 z-[200] translate-y-0 opacity-100';
+                notification.textContent = 'Đã cập nhật tên thành công!';
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.classList.add('translate-y-2', 'opacity-0');
+                    setTimeout(() => notification.remove(), 300);
+                }, 2000);
+            }
+        }
     </script>
 </body>
 
